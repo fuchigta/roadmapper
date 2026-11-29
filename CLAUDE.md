@@ -239,6 +239,9 @@ docs/                           # roadmapper 自身で作った使い方ガイ�
 - `internal/command/` の統合テストは手動確認。純粋なヘルパ (`buildEditPaths`, `resolveBranch`) のみユニットテストあり
 - `internal/templates/templates_test.go` が全テンプレートの strict 検証を行うため、テンプレート追加・変更時は `go test ./internal/templates/...` を通すこと
 - `web/` の JS ロジックは Goja 上で Go テストから検証する (`sync_http_test.go` / `sync_merge_test.go`)
+- 純粋関数の性質は [rapid](https://github.com/flyingmutant/rapid) のプロパティテストでも検査する (`*_prop_test.go`、関数名は `TestProp*`)。例示テストは置き換えず併存させる
+  - ケース数は各パッケージの `rapid_main_test.go` の `TestMain` で 64 件に絞っている (rapid の既定は 100)。`-rapid.checks=N` か `RAPID_CHECKS=N` を明示すればそちらが優先される
+  - 対象: `content.MatchGlob` / `MatchAny`、`meta.SiteBase`、`render.DeriveColors`、`changelog.Recent`
 
 ## 依存ライブラリ
 
