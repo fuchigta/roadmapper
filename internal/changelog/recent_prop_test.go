@@ -30,7 +30,11 @@ func TestPropRecentBoundary(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		now := nowGen.Draw(t, "now")
 		days := rapid.IntRange(0, 400).Draw(t, "days")
-		k := rapid.IntRange(-5, days+5).Draw(t, "k")
+		// 一様な k だけだと境界 (0 / days) の前後に当たりにくいので、境界付近も半分程度の確率で選ぶ
+		k := rapid.OneOf(
+			rapid.IntRange(-5, days+5),
+			rapid.SampledFrom([]int{-1, 0, 1, days - 1, days, days + 1}),
+		).Draw(t, "k")
 		updated := daysBefore(now, k)
 
 		got := Recent(map[string]time.Time{"n": updated}, now, days)["n"]
