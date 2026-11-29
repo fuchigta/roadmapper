@@ -251,3 +251,4 @@ docs/                           # roadmapper 自身で作った使い方ガイ�
 | `github.com/alecthomas/chroma/v2` | シンタックスハイライト |
 | `github.com/fsnotify/fsnotify` | ファイル監視 (dev コマンド) |
 | `gopkg.in/yaml.v3` | YAML パース |
+| `pgregory.net/rapid` | プロパティベーステスト (テスト専用。`*_test.go` からのみ import) |
