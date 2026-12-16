@@ -51,6 +51,17 @@ go install github.com/go-gremlins/gremlins/cmd/gremlins@v0.6.0   # CI 専用。g
 - gremlins にはミュータント単位・行単位の除外が無い。等価ミュータントはファイル除外や変異種別の無効化で消さず、上限で吸収する
 - 対象パッケージを増やすときは `--all` でベースラインを測り直し、上限も見直す
 
+### 脆弱性検査 (`tools/govulncheck`)
+
+[govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck) で依存モジュールと標準ライブラリの脆弱性を検査する。CI は `.github/workflows/vulncheck.yml` で、週 1 回 (月曜 00:00 UTC) の定期実行と手動実行 (workflow_dispatch) のみ。脆弱性データベースの更新で同じコードでも結果が変わるため、push / PR の合否には使わない。
+
+```bash
+bash scripts/tool.sh govulncheck ./...   # CI と同じ検査 (リポジトリルートで実行)
+```
+
+- 版は `tools/govulncheck/go.mod` の tool ディレクティブと go.sum で固定する (本体の go.mod には入れない)。`scripts/tool.sh` は spotter / monban と同一内容
+- 標準ライブラリの検出結果は解析に使う Go の版で決まる。CI は本体 go.mod の版で解析するので、手元で合わせるなら `GOTOOLCHAIN=go<go.mod の版>` を付けて実行する
+
 ## 必須コマンド
 
 ```bash
