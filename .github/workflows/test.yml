@@ -27,9 +27,9 @@ jobs:
         run: go vet ./...
 
       # staticcheck は go.mod の Go バージョンに対応した版を指定する
-      # (2026.x は Go 1.26 以上が必要)
+      # (2026.1 は Go 1.26 に対応)
       - name: Run staticcheck
-        run: go run honnef.co/go/tools/cmd/staticcheck@2025.1.1 ./...
+        run: go run honnef.co/go/tools/cmd/staticcheck@2026.1 ./...
 
       # ドキュメントと実装の一致 (.spotter.yml)。バージョンは mise.toml と揃える
       - name: Install spotter

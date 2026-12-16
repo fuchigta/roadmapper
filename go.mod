@@ -1,6 +1,6 @@
 module github.com/fuchigta/roadmapper
 
-go 1.25.6
+go 1.26.12
 
 require (
 	github.com/alecthomas/chroma/v2 v2.2.0

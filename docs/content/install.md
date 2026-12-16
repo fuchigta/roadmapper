@@ -13,7 +13,7 @@ Node.js・graphviz・Python などの外部ランタイムは一切不要です�
 ## 方法 1: go install
 
 [go.dev/dl](https://go.dev/dl/) から OS に合ったインストーラをダウンロードします。
-ビルドには `go.mod` に書かれた Go バージョン (Go 1.25 以上) が必要です。
+ビルドには `go.mod` に書かれた Go バージョン (Go 1.26 以上) が必要です。
 
 ```bash
 # インストール確認

@@ -26,7 +26,7 @@ go install github.com/fuchigta/roadmapper/cmd/roadmapper@latest
 
 [Releases](https://github.com/fuchigta/roadmapper/releases) から OS に合ったバイナリ
 (`roadmapper-<os>-<arch>.tar.gz`、Windows は `.zip`。linux / darwin は amd64・arm64、windows は amd64) を取得してください。
-`go install` でビルドする場合は `go.mod` の Go バージョン (1.25 以上) が必要です。
+`go install` でビルドする場合は `go.mod` の Go バージョン (1.26 以上) が必要です。
 
 ## クイックスタート
 
