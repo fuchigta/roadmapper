@@ -3,6 +3,7 @@
 Go 製の学習ロードマップ静的サイトジェネレータ CLI。`roadmap.yml` + `content/*.md` から
 GitHub Pages / GitLab Pages 対応の静的サイトを生成する。**外部ランタイム依存ゼロ** が最重要設計原則
 (Node.js・graphviz・Python などを実行時に要求しない。ライブラリは Pure Go を優先)。
+`os/exec`・cgo・`plugin` の import は `internal/archtest` が検出する (例外は `deploy.go` の任意の `diff` 表示だけ)。
 
 規約の正はそれぞれ次にある。ここには重複させない。
 
@@ -62,7 +63,7 @@ go run ./cmd/roadmapper dev -c demo/roadmap.yml                  # Ctrl+C で終
 純粋な層は `config` (roadmap.yml 読込・検証、既定値は `applyDefaults`)・`content` (Markdown 読込・glob)・
 `graph` (DAG・循環検出)・`layout` (Goja で同梱の dagre.js を実行)・`render` (SVG / HTML / Markdown 文字列)・
 `meta` (sitemap / RSS)・`changelog` (改版履歴の集約・検証)・`repo` (`.git` 探索。外部コマンド不使用)。
-`server` は dev サーバ、`templates` は init 用スケルトン、`web/` はビルド時埋め込みの HTML テンプレートと
+`server` は dev サーバ、`templates` は init 用スケルトン、`archtest` は設計上の不変条件を構文木で検査するテストだけのパッケージ、`web/` はビルド時埋め込みの HTML テンプレートと
 `web/static/app.js`・`web/static/style.css`、`docs/` は roadmapper 自身で作った使い方ガイド。
 
 直接依存: `cobra`、`goja`、`goldmark` (+ `goldmark-highlighting` / `chroma`)、`fsnotify`、`yaml.v3`、`rapid` (テスト専用)。
@@ -71,9 +72,9 @@ go run ./cmd/roadmapper dev -c demo/roadmap.yml                  # Ctrl+C で終
 
 ### フロントエンド (`web/static/app.js`)
 
-- 素の JS のまま保ち、フレームワークを入れない。サイズ目標は 32KB 以内で、現状すでに目標付近にある
+- 素の JS のまま保ち、フレームワークを入れない。サイズ上限は 32KiB (32,768 バイト) で `web/invariants_test.go` が検査する。現状すでに上限付近にある
 - `// TEST:*_BEGIN` / `// TEST:*_END` コメントは Go テスト (`web/*_test.go`) が Goja で該当範囲を抜き出す目印なので削除しない
-- `web/` のファイルは `web.FS` 経由でのみ扱い、ビルド外から直接コピーしない
+- `web/` のファイルは `web.FS` 経由でのみ扱い、ビルド外から直接コピーしない (web/ 外の Go コードがパスで参照すると `internal/archtest` が検出する)
 - チェックリストの初期チェック状態 (`- [x]`) は反映されない。localStorage の `tasks` で上書きする仕様
 
 ### 漏洩防止 (最重要)
@@ -82,11 +83,12 @@ go run ./cmd/roadmapper dev -c demo/roadmap.yml                  # Ctrl+C で終
   本文・text・リンク・editPath を一切出さず `draft: true` だけを渡す。`internal/render/drafts_test.go` で検証している。
   改版履歴・検索・進捗の分母からも除外する。`build --drafts` と `dev` だけがプレビュー表示する
 - アクセス解析 (`site.analytics`) は deviceId・進捗データ・シェア URL の `?p=` の値を送らない。
-  シェアビューでは `node_state` を送らず、`roadmapper dev` では常に解析を無効化する
+  シェアビューでは `node_state` を送らず、`roadmapper dev` では常に解析を無効化する。
+  `track()` のペイロードは `web/invariants_test.go` が許可キーと値の参照先を検査する
 
 ### その他の不変条件
 
-- embed FS のパスは `path.Join` (`filepath.Join` は Windows で壊れる)
+- embed FS のパスは `path.Join` (`filepath.Join` は Windows で壊れる)。FS に `filepath` 由来のパスを渡すと `internal/archtest` が検出する
 - `siteURL + basePath` の結合では basePath の末尾スラッシュを必ず補う。`basePath` はページ間リンク、`assetBase` は CSS/JS への相対パス (`basePath` が空なら `"../"`)
 - deploy のブランチ名は `[A-Za-z0-9._/-]+` のみ許可する (生成する CI の YAML にそのまま埋め込むため)。未指定なら `.git/HEAD` から読み、取れなければ `main`
 - Mermaid は goldmark の AST レンダラーを使わず、HTML 化した後に正規表現で後処理する
