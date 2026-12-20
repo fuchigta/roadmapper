@@ -28,14 +28,6 @@ checks:
       - paths: 'web/static/app.js'
         doc: README.md
         when: '^[+-].*(track[(]|localStorage|roadmapper:)'
-      # ファイルの追加・削除 → CLAUDE.md のディレクトリ構造
-      - paths: '{internal,web,cmd}/**'
-        doc: CLAUDE.md
-        when: '^(new|deleted) file mode'
-      # 依存の追加・削除 → CLAUDE.md の依存ライブラリ表
-      - paths: go.mod
-        doc: CLAUDE.md
-        when: '^[+-]\s+\S+ v'
 
   # ---- 実装とドキュメントの一覧の突き合わせ (現在の作業ツリーで判定) ----
   cli-flags-build:
@@ -114,6 +106,31 @@ checks:
         extract: '^(.+)\.md$'
       - file: docs/roadmap.yml
         extract: '^ {6,}- id: ([\w-]+)$'   # ロードマップ ID (インデント 2) を除いたノード ID
+
+  # CLAUDE.md の構造記述 (パッケージ単位の要約・直接依存の 1 行) と実物の突き合わせ。
+  # 以前は doc-sync で「ファイルの追加・削除」「go.mod の依存行の変更」に CLAUDE.md の変更を求めていたが、
+  # パッケージ内のファイル追加や版だけの更新でも反応して免除が常態化するため、集合の一致検査に置き換えた
+  claude-md-packages:
+    type: consistency
+    sources:
+      - glob: 'internal/*/*.go'
+        base: internal
+        extract: '^([^/]+)/'
+      - file: CLAUDE.md
+        line: '^`cmd/roadmapper` \(cobra'
+        until: '使い方ガイド。$'
+        extract: '`(?:internal/)?([a-z]+)`'
+
+  claude-md-deps:
+    type: consistency
+    sources:
+      # require ブロックの直接依存 (// indirect の行は末尾が版で終わらないので外れる)。
+      # モジュールパスの末尾要素を取り、/vN の接尾辞は外す (例: github.com/alecthomas/chroma/v2 → chroma)
+      - file: go.mod
+        extract: '^\t\S*?/([\w.-]+?)(?:/v\d+)? v\S+$'
+      - file: CLAUDE.md
+        line: '^直接依存:'
+        extract: '`([\w.-]+)`'
 
   # ---- ドキュメントが指すパス・リンクの実在 ----
   doc-paths:
