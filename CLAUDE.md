@@ -65,7 +65,7 @@ go run ./cmd/roadmapper dev -c demo/roadmap.yml                  # Ctrl+C で終
 `server` は dev サーバ、`templates` は init 用スケルトン、`web/` はビルド時埋め込みの HTML テンプレートと
 `web/static/app.js`・`web/static/style.css`、`docs/` は roadmapper 自身で作った使い方ガイド。
 
-直接依存: cobra、goja、goldmark (+ goldmark-highlighting / chroma)、fsnotify、yaml.v3、rapid (テスト専用)。
+直接依存: `cobra`、`goja`、`goldmark` (+ `goldmark-highlighting` / `chroma`)、`fsnotify`、`yaml.v3`、`rapid` (テスト専用)。
 
 ## コードから読み取りにくい規則
 
