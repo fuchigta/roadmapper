@@ -23,6 +23,13 @@ jobs:
       - name: Run tests
         run: go test -race ./...
 
+      # 外部ランタイム依存ゼロ: リリース (.goreleaser.yml) と同じく cgo 無しでビルドできること。
+      # 自前コードの cgo・os/exec は internal/archtest が見る。ここは依存ライブラリ側の cgo 必須化を捕まえる
+      - name: Build without cgo
+        run: go build ./...
+        env:
+          CGO_ENABLED: "0"
+
       - name: Run go vet
         run: go vet ./...
 
