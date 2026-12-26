@@ -7,6 +7,10 @@ on:
       - "v*"
   pull_request:
 
+# checkout と検査・テストだけで、リポジトリへの書き込み操作が無いため read で足りる
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
