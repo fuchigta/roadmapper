@@ -51,11 +51,18 @@ jobs:
       - name: Run staticcheck
         run: go run honnef.co/go/tools/cmd/staticcheck@2026.1 ./...
 
-      # ドキュメントと実装の一致 (.spotter.yml)。バージョンは mise.toml と揃える
+      # ドキュメントと実装の一致 (.spotter.yml)。
+      # 版を上げるときは、SPOTTER_VERSION・SPOTTER_SHA256 と mise.toml を一緒に上げる。
+      # SPOTTER_SHA256 には、リリースに添付された spotter-linux-amd64.sha256 の値を書く。
+      # 実行時に .sha256 を取得しないのは、添付ファイルごと差し替えられても気付けるようにするため
       - name: Install spotter
         run: |
-          curl -fsSLo /usr/local/bin/spotter https://github.com/fuchigta/spotter/releases/download/v0.13.0/spotter-linux-amd64
+          curl -fsSLo /usr/local/bin/spotter "https://github.com/fuchigta/spotter/releases/download/${SPOTTER_VERSION}/spotter-linux-amd64"
+          echo "${SPOTTER_SHA256}  /usr/local/bin/spotter" | sha256sum -c -
           chmod +x /usr/local/bin/spotter
+        env:
+          SPOTTER_VERSION: v0.13.0
+          SPOTTER_SHA256: 3c42ed85b9701f4b1d377ce8b790708159056b00828f63fe6ad816170ea7327b
 
       - name: Run spotter
         run: spotter check --range "$(spotter range)"
